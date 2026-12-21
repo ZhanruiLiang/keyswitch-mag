@@ -1,6 +1,7 @@
 # SolidCraft / CAD backups & temp files
 *.bak
 *.tmp
+.~*.lock
 
 # OS files
 .DS_Store

@@ -1,9 +1,9 @@
-# MX Keyswitch Container (`keyswitch-jar.sc`)
+# MX Keyswitch Magazine (`keyswitch-mag.sc`)
 
-A parametric, support-free FDM 3D-printable container for Cherry MX–style mechanical keyswitches, featuring a sliding lid locked by a press-to-unlock display keyswitch.
+A parametric, support-free FDM 3D-printable magazine container for Cherry MX–style mechanical keyswitches, featuring a sliding lid locked by a press-to-unlock display keyswitch.
 
 ## Design Files
-* `keyswitch-jar.sc`: SolidCraft parametric CAD design (3 printed bodies: `Container`, `Lid`, `GrabHandle`, plus imported `MX_Switch` reference).
+* `keyswitch-mag.sc`: SolidCraft parametric CAD design (2 printed bodies: `Container`, `Lid`, plus imported `MX_Switch` reference).
 * `switch.step`: Imported Cherry MX switch STEP reference model.
 
 ## Key Parameters
@@ -17,21 +17,23 @@ A parametric, support-free FDM 3D-printable container for Cherry MX–style mech
 * `sw_x`: Derived MX switch center X (`inner_length + wall - 7.95 mm`, `84.05 mm`), keeping `0.13 mm` clearance from the `+X` inner wall.
 * `sw_y`: Derived MX switch center Y (`wall + inner_width / 2`, `13 mm`).
 * `sw_plate_z`: Derived top Z of the `1.5 mm` MX switch mounting plate (`height - 11.95 mm`, `64.05 mm`).
+* `stop_bump_height`: Protrusion of the lid underside stop bump below `LidTopPlate` (current: `2.5 mm`).
+* `stop_bump_width`: Width (Y) of the lid underside stop bump (current: `7.0 mm`).
+* `stop_bump_length`: Base length (X) of the lid underside stop bump (current: `5.2 mm`).
+* `stop_bump_ramp_run`: Horizontal run (X) of each symmetric stop bump ramp (current: `1.8 mm`, giving `~53.7°` ramps).
 
 ## Key Features
 * **Container Body (`Container`)**:
-  * Narrow rectangular prism with rounded vertical corners (`corner_radius`) and `2 mm` bottom perimeter rounds.
-  * Integrated `1.5 mm` MX switch mounting plate (`14 × 14 mm` cutout) near the `+X` end with a `16.4 mm` wide front display window (clearing the `15.64 mm` switch flange) and notched side walls so the switch body and stem color are highly visible.
-  * Recessed `50 × 16 mm` label pocket (`0.6 mm` deep) on the `-Y` side wall with a `0.55 mm` 45° top overhang chamfer.
+  * Narrow rectangular prism with rounded vertical corners (`corner_radius`) and `2 mm` bottom perimeter rounds, with full-height side walls framing the switch bay.
+  * Integrated `1.5 mm` MX switch mounting plate (`14 × 14 mm` cutout) near the `+X` end with a `16.4 mm` wide front display window (clearing the `15.64 mm` switch flange) and open top access so the switch stem can be pressed directly.
+  * Recessed `14 × 50 mm` vertical label pocket (`0.6 mm` deep) on the `+X` front face beneath the switch display window with a `0.55 mm` 45° top overhang chamfer.
   * Sliding rail grooves with `0.6 mm` 45° print chamfers along the top inner walls.
-* **Press-to-Unlock Sliding Lid (`Lid`) & Flush Dual-Side Grab Handle (`GrabHandle`)**:
-  * The MX switch stays permanently snapped into `Container` (no switch removal required to open).
-  * `Lid`'s `-X` switch window wall locks tightly (`0.40 mm` gap) behind the unpressed MX switch stem (`0.98 mm` vertical engagement).
-  * `GrabHandle` is a captive, flush dual-side thumb-pad saddle with 3 recessed grip grooves on each outer side pad (`Y = 0` and `Y = inner_width + 2 * wall`) and a flat-bottomed center bezel (`Ø 3.2 → 5.8 mm` chamfered circular aperture) exposing the switch stem cross.
-  * Pressing the side thumb pads down (`~1.4–2.4 mm` travel) depresses the switch stem below `Lid`, allowing `Lid + GrabHandle` to slide straight off in one motion.
-  * Closed ear loops on `Lid` (`1.0 mm` top bar, `1.4 mm` bottom bar, `2.2 mm` vertical posts) with centered **`1.8 × 2.0 mm` rectangular vertical anti-wobble guide rods** (flush with the `2.0 mm` ear loop walls) riding through **`2.6 × 2.8 mm` rectangular holes** in `GrabHandle`'s `6.9 × 2.4 mm` connecting rods for clean straight FDM bridges.
-  * Unified `1.4 mm` corner fillets across the side grab pads, ear loops, and container switch-bay notch.
+* **Press-to-Unlock Sliding Lid (`Lid`)**:
+  * The MX switch stays permanently snapped into `Container` and exposed at the `+X` end for direct finger press.
+  * `LidTopPlate` (`1.5 mm` thick, `Z = height - 1.5 .. height`) stops at `sw_x - 2.6 mm` (`0.35 mm` behind the unpressed MX switch stem cross) and clears the unpressed switch stem top by `0.52 mm`, with 4 transverse capsule grip grooves (`inner_width - 6.5 mm × 1.2 mm × 0.5 mm` deep, `3.0 mm` pitch) near the opening.
+  * Two separate side rails (`LidRails` and `LidRailPosY`, `2.25 mm` wide at `Z = height - 3.0 .. height - 1.5`) ride in the container's rail grooves while keeping `2.51 mm` Y-clearance per side from the switch housing.
+  * A simple ramped stop bump (`LidStopBump` + `LidStopBumpRamps`) centered on the underside of `LidTopPlate` protrudes `2.5 mm` down to `Z = height - 4.0 mm` (`1.98 mm` vertical engagement with the unpressed switch stem, `1.64 mm` vertical clearance above the switch housing). High `53.7°` ramps (`2.45 mm` rise over `1.8 mm` run on both `-X` and `+X` sides, `1.6 mm` flat crest) lock firmly against accidental opening while smoothly camming over the switch stem when sliding the lid shut.
 
 ## FDM 3D Printability (Support-Free, PLA)
 * **`Container`**: Print upright (`Z = 0` on bed). Underside of the MX switch socket uses parametric `(inner_width - 14 mm) / 2 - 0.05 mm` side-ledge chamfers plus symmetric 45° bridge ramps on both `-X` and `+X` bars to keep bridges `≤ 8 mm` (`≥ 6 mm` preserved for the switch snap-in notches).
-* **`Lid` + `GrabHandle` (Print-in-Place)**: Print together upside-down (`Z = height` flat on bed). `Lid`, `HandleBody`, and both `SidePad` tops are coplanar at `Z = height`, with `0.40–0.45 mm` print-in-place clearances on all X, Y, and Z gaps (including `0.40 mm` clearance on all 4 sides of the rectangular vertical guide rods).
+* **`Lid`**: Print upside-down (`Z = height` flat on bed). Both side rails have `0.6 mm` 45° print chamfers along their outer steps, and the stop bump's ramped sides slope inward upward from the lid underside (zero overhang).
