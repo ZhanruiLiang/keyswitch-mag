@@ -1,0 +1,7 @@
+# SolidCraft / CAD backups & temp files
+*.bak
+*.tmp
+
+# OS files
+.DS_Store
+Thumbs.db
