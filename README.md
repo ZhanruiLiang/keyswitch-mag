@@ -3,7 +3,7 @@
 A parametric, support-free FDM 3D-printable magazine container for Cherry MX–style mechanical keyswitches, featuring a sliding lid locked by a press-to-unlock display keyswitch.
 
 ## Design Files
-* `keyswitch-mag.sc`: SolidCraft parametric CAD design (2 printed bodies: `Container`, `Lid`, plus imported `MX_Switch` reference).
+* `keyswitch-mag.sc`: SolidCraft parametric CAD design containing `Container`, two alternative lid designs (`Lid` simple stop-bump lid, and `Lid_SideGrip` + `GrabHandle` print-in-place dual-side-grip lid), plus the imported `MX_Switch` reference.
 * `switch.step`: Imported Cherry MX switch STEP reference model.
 
 ## Key Parameters
