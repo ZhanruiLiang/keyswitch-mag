@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """Batch-export printable 3MF plates for all configuration rows in keyswitch-mag.sc.
 
-Exports two ready-to-slice 3MF files per configuration row into ./exports (by default):
-  - <config>-simple-lid.3mf    : case (upright) + simple-lid (upside-down beside case)
-  - <config>-wing-grip-lid.3mf : case (upright) + wing-grip-lid (grouped single 3MF
-                                 object with parts "lid" and "grab handle", upside-down
-                                 beside case)
+Exports one ready-to-slice 3MF file per configuration row into ./exports (by default):
+  - <config>.3mf : case (upright) + slide-stop lid (upside-down beside case)
+
+Non-printed hardware (AcrylicPanel and MX_Switch) is excluded from the 3MF plates.
 
 Usage:
   python export_3mf.py
@@ -75,11 +74,10 @@ def layout_and_rename_plate(
     path: Path,
     lid_mesh_names: set[str],
     name_map: dict[str, str],
-    group_name: str | None = None,
     gap_mm: float = PLATE_GAP_MM,
 ) -> None:
-    """Place Container upright on Z = 0, flip lid meshes upside-down onto Z = 0 as a
-    rigid group beside Container, and apply clean slicer-facing object/part names."""
+    """Place Container upright on Z = 0, flip lid upside-down onto Z = 0 beside
+    Container, and apply clean slicer-facing object names."""
     ns = "http://schemas.microsoft.com/3dmanufacturing/core/2015/02"
     ET.register_namespace("", ns)
 
@@ -110,8 +108,6 @@ def layout_and_rename_plate(
                 lid_vertices.extend(vs)
             if raw_name in name_map:
                 obj.attrib["name"] = name_map[raw_name]
-        elif group_name and obj.findall(f".//{{{ns}}}component"):
-            obj.attrib["name"] = group_name
 
     if lid_vertices:
         ys = [float(v.attrib["y"]) for v in lid_vertices]
@@ -133,7 +129,7 @@ def layout_and_rename_plate(
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Batch-export simple-lid and wing-grip-lid 3MF plates for all configs."
+        description="Batch-export printable 3MF plates for all acrylic-panel configs."
     )
     parser.add_argument("--design", type=Path, default=DEFAULT_DESIGN)
     parser.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
@@ -155,19 +151,16 @@ def main() -> None:
     print(f"Found {len(rows)} configurations: {', '.join(rows)}")
 
     commands: list[dict] = []
-    simple_files: list[Path] = []
-    wing_files: list[Path] = []
+    exported_files: list[Path] = []
 
     for row in rows:
-        simple_path = out_dir / f"{row}-simple-lid.3mf"
-        wing_path = out_dir / f"{row}-wing-grip-lid.3mf"
-
+        plate_path = out_dir / f"{row}.3mf"
         commands.append({"command": "config.activate", "params": {"row": row}})
         commands.append(
             {
                 "command": "file.save_mesh",
                 "params": {
-                    "path": str(simple_path),
+                    "path": str(plate_path),
                     "format": "3mf",
                     "bodies": ["Container", "Lid"],
                     "objects": "body",
@@ -176,48 +169,22 @@ def main() -> None:
                 },
             }
         )
-        commands.append(
-            {
-                "command": "file.save_mesh",
-                "params": {
-                    "path": str(wing_path),
-                    "format": "3mf",
-                    "bodies": ["Container", "Lid_SideGrip", "GrabHandle"],
-                    "objects": "component",
-                    "quality": args.quality,
-                    "lay_on_print_faces": False,
-                },
-            }
-        )
-        simple_files.append(simple_path)
-        wing_files.append(wing_path)
+        exported_files.append(plate_path)
 
-    total = len(simple_files) + len(wing_files)
-    print(f"Exporting {total} 3MF files (quality={args.quality})...")
+    print(f"Exporting {len(exported_files)} 3MF files (quality={args.quality})...")
     run_cli(cli, design, commands)
 
-    for p in simple_files:
+    for p in exported_files:
         layout_and_rename_plate(
             p,
             lid_mesh_names={"Lid"},
-            name_map={"Container": "case", "Lid": "simple-lid"},
-        )
-    for p in wing_files:
-        layout_and_rename_plate(
-            p,
-            lid_mesh_names={"Lid_SideGrip", "GrabHandle"},
-            name_map={
-                "Container": "case",
-                "Lid_SideGrip": "lid",
-                "GrabHandle": "grab handle",
-            },
-            group_name="wing-grip-lid",
+            name_map={"Container": "case", "Lid": "lid"},
         )
 
-    print(f"\nExported {total} files to {out_dir}:")
-    for p in sorted(simple_files + wing_files):
+    print(f"\nExported {len(exported_files)} files to {out_dir}:")
+    for p in sorted(exported_files):
         size_kb = p.stat().st_size / 1024.0
-        print(f"  {p.name:<34} {size_kb:7.1f} KB")
+        print(f"  {p.name:<28} {size_kb:7.1f} KB")
 
 
 if __name__ == "__main__":
