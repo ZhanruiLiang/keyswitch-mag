@@ -2,7 +2,7 @@
 """Batch-export printable 3MF plates for all configuration rows in keyswitch-mag.sc.
 
 Exports one ready-to-slice 3MF file per configuration row into ./exports (by default):
-  - <config>.3mf : case (upright) + slide-stop lid (upside-down beside case)
+  - <config>.3mf : case (upright) + lid (upside-down beside case) + panel-bar (upright beside lid)
 
 Non-printed hardware (AcrylicPanel and MX_Switch) is excluded from the 3MF plates.
 
@@ -72,12 +72,12 @@ def get_config_rows(cli: str, design: Path) -> list[str]:
 
 def layout_and_rename_plate(
     path: Path,
-    lid_mesh_names: set[str],
     name_map: dict[str, str],
     gap_mm: float = PLATE_GAP_MM,
 ) -> None:
-    """Place Container upright on Z = 0, flip lid upside-down onto Z = 0 beside
-    Container, and apply clean slicer-facing object names."""
+    """Place Container upright on Z = 0, flip Lid upside-down onto Z = 0 beside
+    Container, place PanelTopBar upright on Z = 0 beside Lid, and apply clean
+    slicer-facing object names."""
     ns = "http://schemas.microsoft.com/3dmanufacturing/core/2015/02"
     ET.register_namespace("", ns)
 
@@ -93,6 +93,7 @@ def layout_and_rename_plate(
 
     container_y_max = 0.0
     lid_vertices: list[ET.Element] = []
+    bar_vertices: list[ET.Element] = []
 
     for obj in objs:
         raw_name = obj.attrib.get("name", "")
@@ -104,22 +105,36 @@ def layout_and_rename_plate(
                 if abs(container_z_min) > 1e-6:
                     for v in vs:
                         v.attrib["z"] = f"{(float(v.attrib['z']) - container_z_min):.6f}"
-            elif raw_name in lid_mesh_names:
+            elif raw_name == "Lid":
                 lid_vertices.extend(vs)
+            elif raw_name == "PanelTopBar":
+                bar_vertices.extend(vs)
             if raw_name in name_map:
                 obj.attrib["name"] = name_map[raw_name]
+
+    next_y = container_y_max + gap_mm
 
     if lid_vertices:
         ys = [float(v.attrib["y"]) for v in lid_vertices]
         zs = [float(v.attrib["z"]) for v in lid_vertices]
         y_mid = (min(ys) + max(ys)) / 2.0
         z_max = max(zs)
-        y_shift = (container_y_max + gap_mm) - min(ys)
+        y_shift = next_y - min(ys)
         for v in lid_vertices:
             y = float(v.attrib["y"])
             z = float(v.attrib["z"])
             v.attrib["y"] = f"{(2.0 * y_mid - y + y_shift):.6f}"
             v.attrib["z"] = f"{(z_max - z):.6f}"
+        next_y = next_y + (max(ys) - min(ys)) + gap_mm
+
+    if bar_vertices:
+        ys = [float(v.attrib["y"]) for v in bar_vertices]
+        zs = [float(v.attrib["z"]) for v in bar_vertices]
+        y_shift = next_y - min(ys)
+        z_min = min(zs)
+        for v in bar_vertices:
+            v.attrib["y"] = f"{(float(v.attrib['y']) + y_shift):.6f}"
+            v.attrib["z"] = f"{(float(v.attrib['z']) - z_min):.6f}"
 
     entries[model_key] = ET.tostring(root, encoding="utf-8", xml_declaration=True)
     with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as zout:
@@ -162,7 +177,7 @@ def main() -> None:
                 "params": {
                     "path": str(plate_path),
                     "format": "3mf",
-                    "bodies": ["Container", "Lid"],
+                    "bodies": ["Container", "Lid", "PanelTopBar"],
                     "objects": "body",
                     "quality": args.quality,
                     "lay_on_print_faces": False,
@@ -177,8 +192,7 @@ def main() -> None:
     for p in exported_files:
         layout_and_rename_plate(
             p,
-            lid_mesh_names={"Lid"},
-            name_map={"Container": "case", "Lid": "lid"},
+            name_map={"Container": "case", "Lid": "lid", "PanelTopBar": "panel-bar"},
         )
 
     print(f"\nExported {len(exported_files)} files to {out_dir}:")
