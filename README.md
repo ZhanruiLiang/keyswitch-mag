@@ -14,10 +14,10 @@ A parametric, support-free FDM 3D-printable magazine container for Cherry MX–s
 ## Configurations
 | Config | Acrylic Sheet (`X × Z`) | Outer Size (`X × Y × Z`) | Est. Capacity |
 |---|---|---|---|
-| `4x6-portrait` (default) | `4 × 6 in` (`101.6 × 152.4 mm`) | `140.0 × 28.8 × 162.4 mm` | `70` switches |
-| `6x4-landscape` | `6 × 4 in` (`152.4 × 101.6 mm`) | `190.8 × 28.8 × 111.6 mm` | `65` switches |
-| `5x7-portrait` | `5 × 7 in` (`127.0 × 177.8 mm`) | `165.4 × 28.8 × 187.8 mm` | `100` switches |
-| `6x8-portrait` | `6 × 8 in` (`152.4 × 203.2 mm`) | `190.8 × 28.8 × 213.2 mm` | `130` switches |
+| `4x6-portrait` (default) | `4 × 6 in` (`101.6 × 152.4 mm`) | `140.0 × 28.8 × 162.4 mm` | `90` switches |
+| `6x4-landscape` | `6 × 4 in` (`152.4 × 101.6 mm`) | `190.8 × 28.8 × 111.6 mm` | `80` switches |
+| `5x7-portrait` | `5 × 7 in` (`127.0 × 177.8 mm`) | `165.4 × 28.8 × 187.8 mm` | `125` switches |
+| `6x8-portrait` | `6 × 8 in` (`152.4 × 203.2 mm`) | `190.8 × 28.8 × 213.2 mm` | `165` switches |
 
 ## Key Parameters
 * `acrylic_width`: Acrylic sheet width along X (default: `4 in` / `101.6 mm`).
@@ -26,12 +26,12 @@ A parametric, support-free FDM 3D-printable magazine container for Cherry MX–s
 * `acrylic_clearance`: Per-side slide-in clearance for the acrylic channel (default: `0.2 mm`, giving a `2.4 mm` slot).
 * `acrylic_lip`: Front (`-Y`) and back (`+Y`) retaining lip thickness around the acrylic groove (default: `1.2 mm`).
 * `acrylic_groove_depth`: Overlap depth of the acrylic sheet into the `-X`, `+X`, and bottom walls (default: `3 mm`).
-* `neg_x_ext`: Extra internal cavity extension on the `-X` side of the acrylic panel (default: `10 mm`, bringing `4x6-portrait` to `70` switches).
+* `neg_x_ext`: Extra internal cavity extension on the `-X` side of the acrylic panel (default: `10 mm`, bringing `4x6-portrait` to `90` switches).
 * `bar_height`: Height of `PanelTopBar` above the acrylic sheet (default: `8 mm`).
 * `wall`: Outer wall thickness for FDM printing (default: `2 mm`).
 * `inner_width`: Internal switch cavity width (default: `22 mm`).
 * `switch_angle`: Angle of the MX switch stem above horizontal (default: `60 deg`, tilted `30 deg` outward toward `+X`).
-* `capacity`: Automatically estimated from inner dimensions as `floor(((outer_length - 2 * wall) * (height - wall - 14 mm)) / (18 mm * 15.5 mm * 5)) * 5` and engraved on the `+X` front face.
+* `capacity`: Automatically estimated from inner dimensions as `floor(((outer_length - 2 * wall) * (height - wall - 14 mm)) / (15.7 mm * 14 mm * 5)) * 5` and engraved on the `+X` front face.
 
 ## Key Features
 * **Top-Loaded Acrylic Side Panel & Dovetail Tie Bar (`PanelTopBar`)**:
